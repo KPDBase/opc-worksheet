@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPC向けビジネスモデル設計ワークシート | OPC完全攻略（下巻）読者特典</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0f1f3d; --navy-mid: #1a3260; --blue: #2563eb; --blue-light: #eff6ff;
+    --blue-mid: #bfdbfe; --gold: #d4a017; --gold-light: #fef9c3;
+    --green: #16a34a; --green-light: #dcfce7;
+    --gray: #64748b; --gray-light: #f8fafc; --border: #e2e8f0; --text: #1e293b; --white: #ffffff;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif; background: var(--gray-light); color: var(--text); line-height: 1.7; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color: var(--white); padding: 56px 24px 48px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; right:-60px; width:300px; height:300px; border-radius:50%; background:rgba(37,99,235,0.15); pointer-events:none; }
+  .hero::after { content:''; position:absolute; bottom:-80px; left:-40px; width:240px; height:240px; border-radius:50%; background:rgba(212,160,23,0.1); pointer-events:none; }
+  .hero-badge { display:inline-block; background:var(--gold); color:var(--navy); font-size:11px; font-weight:700; letter-spacing:0.1em; padding:4px 14px; border-radius:20px; margin-bottom:20px; }
+  .hero h1 { font-size:clamp(20px,5vw,30px); font-weight:900; line-height:1.3; margin-bottom:14px; }
+  .hero h1 span { color:var(--gold); }
+  .hero p { font-size:14px; color:rgba(255,255,255,0.75); max-width:480px; margin:0 auto 28px; }
+  .hero-meta { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; }
+  .hero-meta-item { font-size:13px; color:rgba(255,255,255,0.85); }
+
+  /* PROGRESS */
+  .progress-bar { position:sticky; top:0; z-index:10; background:var(--white); border-bottom:1px solid var(--border); padding:10px 16px; }
+  .progress-inner { max-width:720px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .progress-text { font-size:12px; color:var(--gray); white-space:nowrap; }
+  .progress-track { flex:1; background:var(--gray-light); border-radius:4px; height:6px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--gold); border-radius:4px; transition:width 0.3s ease; width:0%; }
+
+  .container { max-width:720px; margin:0 auto; padding:0 16px; }
+
+  /* EMAIL */
+  .email-section { background:var(--white); border:1.5px solid var(--blue-mid); border-radius:16px; padding:28px 24px; margin:32px auto; }
+  .email-section h2 { font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .email-section p { font-size:13px; color:var(--gray); margin-bottom:16px; }
+  .email-input-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .email-input-row input { flex:1; min-width:200px; padding:12px 16px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; font-family:inherit; outline:none; transition:border-color 0.2s; }
+  .email-input-row input:focus { border-color:var(--blue); }
+  .email-input-row input::placeholder { color:#94a3b8; }
+
+  /* SECTION HEADER */
+  .ws-section { margin:32px 0 16px; }
+  .ws-section-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .ws-section-num { width:36px; height:36px; border-radius:50%; background:var(--navy); color:var(--white); font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ws-section-title { font-size:17px; font-weight:900; color:var(--navy); }
+  .ws-section-sub { font-size:12px; color:var(--gray); margin-top:2px; }
+
+  /* CARD */
+  .ws-card { background:var(--white); border:1.5px solid var(--border); border-radius:14px; padding:20px 22px; margin-bottom:12px; transition:border-color 0.2s; }
+  .ws-card:focus-within { border-color:var(--blue); }
+  .ws-card-label { font-size:13px; font-weight:700; color:var(--navy); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .ws-card-label .tag { font-size:10px; font-weight:700; background:var(--blue-light); color:var(--blue); padding:2px 8px; border-radius:10px; }
+  .ws-card-hint { font-size:12px; color:var(--gray); margin-bottom:10px; line-height:1.6; }
+  textarea { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14px; font-family:inherit; color:var(--text); resize:vertical; outline:none; transition:border-color 0.2s; min-height:80px; background:var(--gray-light); }
+  textarea:focus { border-color:var(--blue); background:var(--white); }
+  textarea::placeholder { color:#94a3b8; }
+  input[type="text"] { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14px; font-family:inherit; color:var(--text); outline:none; transition:border-color 0.2s; background:var(--gray-light); }
+  input[type="text"]:focus { border-color:var(--blue); background:var(--white); }
+  input[type="text"]::placeholder { color:#94a3b8; }
+
+  /* CHECKBOX GROUP */
+  .checkbox-group { display:flex; flex-direction:column; gap:8px; }
+  .checkbox-item { display:flex; align-items:flex-start; gap:12px; padding:12px 16px; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; transition:all 0.2s; user-select:none; }
+  .checkbox-item:hover { border-color:var(--blue); background:var(--blue-light); }
+  .checkbox-item.checked { border-color:var(--gold); background:var(--gold-light); }
+  .cb-box { width:20px; height:20px; border-radius:5px; border:2px solid var(--border); flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all 0.2s; background:var(--white); }
+  .checkbox-item.checked .cb-box { background:var(--gold); border-color:var(--gold); }
+  .cb-box svg { display:none; }
+  .checkbox-item.checked .cb-box svg { display:block; }
+  .cb-label { font-size:14px; line-height:1.6; }
+  .cb-label strong { display:block; font-weight:700; color:var(--navy); }
+  .cb-label span { font-size:12px; color:var(--gray); }
+
+  /* DIVIDER */
+  .divider { border:none; border-top:1.5px dashed var(--border); margin:8px 0 16px; }
+
+  /* SUBMIT */
+  .submit-wrap { margin:36px 0 24px; text-align:center; }
+  .btn-complete { background:linear-gradient(135deg, var(--gold) 0%, #b8860b 100%); color:var(--navy); font-family:inherit; font-size:16px; font-weight:900; padding:18px 48px; border:none; border-radius:14px; cursor:pointer; box-shadow:0 4px 20px rgba(212,160,23,0.4); transition:transform 0.15s, box-shadow 0.15s; }
+  .btn-complete:hover { transform:translateY(-2px); box-shadow:0 6px 28px rgba(212,160,23,0.5); }
+  .submit-note { font-size:12px; color:var(--gray); margin-top:10px; }
+
+  /* RESULT */
+  #result { display:none; }
+  .result-hero { background:linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); color:var(--white); border-radius:20px; padding:36px 28px; margin:32px 0; text-align:center; }
+  .result-hero-icon { font-size:52px; display:block; margin-bottom:16px; }
+  .result-hero h2 { font-size:clamp(18px,4vw,24px); font-weight:900; margin-bottom:12px; }
+  .result-hero h2 span { color:var(--gold); }
+  .result-hero p { font-size:14px; color:rgba(255,255,255,0.8); }
+
+  .result-card { background:var(--white); border:1.5px solid var(--border); border-radius:16px; padding:24px; margin-bottom:16px; }
+  .result-card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+  .result-card-num { width:28px; height:28px; border-radius:50%; background:var(--navy); color:var(--white); font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .result-card-title { font-size:14px; font-weight:700; color:var(--navy); }
+  .result-content { font-size:14px; color:var(--text); line-height:1.8; white-space:pre-wrap; word-break:break-word; }
+  .result-content.empty { color:var(--gray); font-style:italic; }
+
+  .result-model { background:var(--navy); color:var(--white); border-radius:16px; padding:24px; margin:20px 0; }
+  .result-model h3 { font-size:15px; font-weight:900; color:var(--gold); margin-bottom:16px; }
+  .result-model-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+  .result-model-label { font-size:11px; font-weight:700; background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:10px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+  .result-model-val { font-size:14px; color:rgba(255,255,255,0.9); line-height:1.6; }
+
+  .btn-retry { background:none; border:1.5px solid var(--border); color:var(--gray); font-family:inherit; font-size:13px; padding:10px 24px; border-radius:10px; cursor:pointer; display:block; margin:0 auto 48px; transition:border-color 0.2s, color 0.2s; }
+  .btn-retry:hover { border-color:var(--blue); color:var(--blue); }
+
+  .page-footer { background:var(--navy); color:rgba(255,255,255,0.5); text-align:center; font-size:11px; padding:20px 16px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">OPC完全攻略（下巻）読者特典</div>
+  <h1>OPC向け<span>ビジネスモデル</span><br>設計ワークシート</h1>
+  <p>4つのステップに答えるだけで、あなただけのOPCビジネスモデルが15分で完成します。</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">⏱ 所要時間：約15分</div>
+    <div class="hero-meta-item">📋 全4ステップ</div>
+    <div class="hero-meta-item">⚡ 入力後すぐ結果表示</div>
+  </div>
+</div>
+
+<div class="progress-bar" id="progressBar">
+  <div class="progress-inner">
+    <span class="progress-text" id="progressText">ステップ 0 / 4 完了</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="email-section" id="emailSection">
+    <h2>📧 メールアドレスをご入力ください</h2>
+    <p>今後OPCに関するお役立ち情報を順次お届けします。</p>
+    <div class="email-input-row">
+      <input type="email" id="emailInput" placeholder="example@email.com" oninput="clearEmailError()">
+    </div>
+    <p id="emailError" style="display:none; color:#ef4444; font-size:12px; margin-top:8px;">⚠️ メールアドレスを入力してください。結果の表示に必要です。</p>
+  </div>
+
+  <div id="worksheetForm">
+
+    <!-- STEP 1 -->
+    <div class="ws-section">
+      <div class="ws-section-header">
+        <div class="ws-section-num">1</div>
+        <div>
+          <div class="ws-section-title">強みの棚卸し</div>
+          <div class="ws-section-sub">以下の3つの問いに答えてください</div>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">
+          Q1 <span class="tag">強み発見</span>
+        </div>
+        <div class="ws-card-hint">これまでの仕事で、他者から繰り返し褒められたこと・頼まれたことは何ですか？</div>
+        <textarea id="s1q1" placeholder="例：資料作成が早いとよく言われる、提案書の構成が分かりやすいと褒められる" oninput="updateProgress()"></textarea>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">
+          Q2 <span class="tag">強み発見</span>
+        </div>
+        <div class="ws-card-hint">自分では当たり前だと思っていたが、周囲から驚かれた経験は何ですか？</div>
+        <textarea id="s1q2" placeholder="例：データ分析を短時間でできること、複雑な内容を簡単に説明できること" oninput="updateProgress()"></textarea>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">
+          Q3 <span class="tag">強み発見</span>
+        </div>
+        <div class="ws-card-hint">お金をもらわなくてもやってしまうほど、没頭できることは何ですか？</div>
+        <textarea id="s1q3" placeholder="例：新しいツールや技術を試すこと、人に教えること、仕組みを作ること" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- STEP 2 -->
+    <div class="ws-section">
+      <div class="ws-section-header">
+        <div class="ws-section-num">2</div>
+        <div>
+          <div class="ws-section-title">ターゲットの絞り込み</div>
+          <div class="ws-section-sub">あなたが最も価値を提供できる相手を具体的に描いてください</div>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">業種・規模</div>
+        <div class="ws-card-hint">どんな業種・規模の会社・個人が対象ですか？</div>
+        <input type="text" id="s2q1" placeholder="例：従業員10〜30名のBtoB製造業" oninput="updateProgress()">
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">抱えている課題・悩み</div>
+        <div class="ws-card-hint">そのターゲットが今最も困っていることは何ですか？</div>
+        <textarea id="s2q2" placeholder="例：Web経由の問い合わせが少なく、新規顧客獲得がほぼ紹介頼みになっている" oninput="updateProgress()"></textarea>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">ターゲット一文まとめ</div>
+        <div class="ws-card-hint">上の2つを組み合わせて一文にしてください</div>
+        <input type="text" id="s2q3" placeholder="例：Web集客に課題を持つ従業員20名規模のBtoB製造業" oninput="updateProgress()">
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- STEP 3 -->
+    <div class="ws-section">
+      <div class="ws-section-header">
+        <div class="ws-section-num">3</div>
+        <div>
+          <div class="ws-section-title">バリュープロポジション</div>
+          <div class="ws-section-sub">あなたが提供する価値を一文で言語化します</div>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">提供する方法・手段</div>
+        <div class="ws-card-hint">どんな方法・サービスで課題を解決しますか？</div>
+        <textarea id="s3q1" placeholder="例：SEOとコンテンツ制作を組み合わせた6ヶ月のサポート" oninput="updateProgress()"></textarea>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label">提供できる成果・結果</div>
+        <div class="ws-card-hint">具体的にどんな成果を出せますか？数字があれば理想です</div>
+        <textarea id="s3q2" placeholder="例：月間問い合わせ数を3倍にする、採用コストを30%削減する" oninput="updateProgress()"></textarea>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-card-label" style="color:var(--gold);">
+          ✨ バリュープロポジション（自動生成）
+        </div>
+        <div class="ws-card-hint">上の入力をもとに完成形を確認・編集してください</div>
+        <textarea id="s3vp" placeholder="ステップ2・3を入力すると自動生成されます" style="min-height:100px;" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- STEP 4 -->
+    <div class="ws-section">
+      <div class="ws-section-header">
+        <div class="ws-section-num">4</div>
+        <div>
+          <div class="ws-section-title">収益構造の設計</div>
+          <div class="ws-section-sub">3つの収益モデルから今のステージに合うものを選んでください（複数可）</div>
+        </div>
+      </div>
+
+      <div class="checkbox-group">
+        <div class="checkbox-item" onclick="toggleCb(this)" data-val="project">
+          <div class="cb-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="cb-label">
+            <strong>プロジェクト型</strong>
+            <span>案件ごとに契約・納品・報酬を受け取るスタイル。始めやすいが収入が不安定になりやすい。</span>
+          </div>
+        </div>
+        <div class="checkbox-item" onclick="toggleCb(this)" data-val="stock">
+          <div class="cb-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="cb-label">
+            <strong>ストック型</strong>
+            <span>月額顧問・サブスクリプション・保守運用など継続的に報酬が入る仕組み。安定収益の柱になる。</span>
+          </div>
+        </div>
+        <div class="checkbox-item" onclick="toggleCb(this)" data-val="leverage">
+          <div class="cb-box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="cb-label">
+            <strong>レバレッジ型</strong>
+            <span>電子書籍・オンライン講座・テンプレート販売など、自分の時間を直接売らない収益。一度作れば資産になる。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-card" style="margin-top:16px;">
+        <div class="ws-card-label">最初に注力する収益モデルと理由</div>
+        <div class="ws-card-hint">上の3つから最優先で取り組むモデルと、その理由を書いてください</div>
+        <textarea id="s4memo" placeholder="例：まずストック型の月額顧問契約を3社獲得し、安定基盤を作る。その後レバレッジ型として電子書籍を出版する。" oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="btn-complete" onclick="showResult()">ビジネスモデルを完成させる →</button>
+      <p class="submit-note">入力内容をもとに、あなたのOPCビジネスモデルを可視化します</p>
+    </div>
+
+  </div><!-- /worksheetForm -->
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-hero">
+      <span class="result-hero-icon">🏢</span>
+      <h2>あなたの<span>OPCビジネスモデル</span>が完成しました</h2>
+      <p>以下があなただけの設計図です。下巻を読み返しながら、一つずつ実行に移してください。</p>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-card-num">1</div>
+        <div class="result-card-title">あなたの強み</div>
+      </div>
+      <div class="result-content" id="r1"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-card-num">2</div>
+        <div class="result-card-title">ターゲット</div>
+      </div>
+      <div class="result-content" id="r2"></div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-card-num">3</div>
+        <div class="result-card-title">バリュープロポジション</div>
+      </div>
+      <div class="result-content" id="r3"></div>
+    </div>
+
+    <div class="result-model">
+      <h3>💰 収益構造設計</h3>
+      <div class="result-model-row">
+        <span class="result-model-label">選択モデル</span>
+        <span class="result-model-val" id="r4models"></span>
+      </div>
+      <div class="result-model-row">
+        <span class="result-model-label">注力方針</span>
+        <span class="result-model-val" id="r4memo"></span>
+      </div>
+    </div>
+
+    <button class="btn-retry" onclick="retry()">← 内容を修正する</button>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  本ページはOPC完全攻略（下巻）の読者特典です。無断転載・再配布はご遠慮ください。© OPC完全攻略
+</div>
+
+<script>
+  const GAS_URL = 'https://script.google.com/macros/s/YOUR_GAS_URL_HERE/exec';
+
+  // バリュープロポジション自動生成
+  ['s2q1','s2q2','s2q3','s3q1','s3q2'].forEach(id => {
+    document.getElementById(id).addEventListener('input', generateVP);
+  });
+
+  function generateVP() {
+    const target = document.getElementById('s2q3').value.trim() || document.getElementById('s2q1').value.trim();
+    const issue = document.getElementById('s2q2').value.trim();
+    const method = document.getElementById('s3q1').value.trim();
+    const result = document.getElementById('s3q2').value.trim();
+    if (target && method && result) {
+      document.getElementById('s3vp').value =
+        target + 'が、' + (issue ? issue + 'という課題を解決するために、' : '') +
+        method + 'で、' + result + 'を実現する。';
+    }
+  }
+
+  function toggleCb(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let filled = 0;
+    if (document.getElementById('s1q1').value.trim()) filled++;
+    if (document.getElementById('s1q2').value.trim()) filled++;
+    if (document.getElementById('s1q3').value.trim()) filled++;
+    const step1 = filled >= 2 ? 1 : 0;
+
+    const step2 = (document.getElementById('s2q1').value.trim() || document.getElementById('s2q3').value.trim()) ? 1 : 0;
+    const step3 = document.getElementById('s3vp').value.trim() ? 1 : 0;
+    const step4 = (document.querySelectorAll('.checkbox-item.checked').length > 0) ? 1 : 0;
+
+    const total = step1 + step2 + step3 + step4;
+    document.getElementById('progressText').textContent = 'ステップ ' + total + ' / 4 完了';
+    document.getElementById('progressFill').style.width = (total / 4 * 100) + '%';
+  }
+
+  function showResult() {
+    const email = document.getElementById('emailInput').value.trim();
+    const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+    if (!email || !emailRegex.test(email)) {
+      document.getElementById('emailInput').style.borderColor = '#ef4444';
+      document.getElementById('emailError').style.display = 'block';
+      document.getElementById('emailInput').focus();
+      return;
+    }
+    document.getElementById('emailInput').style.borderColor = '';
+    document.getElementById('emailError').style.display = 'none';
+
+    // 強み
+    const strengths = [
+      document.getElementById('s1q1').value.trim(),
+      document.getElementById('s1q2').value.trim(),
+      document.getElementById('s1q3').value.trim()
+    ].filter(Boolean).join('\n');
+    const r1 = document.getElementById('r1');
+    r1.textContent = strengths || '未入力';
+    r1.className = strengths ? 'result-content' : 'result-content empty';
+
+    // ターゲット
+    const target = document.getElementById('s2q3').value.trim() ||
+      [document.getElementById('s2q1').value.trim(), document.getElementById('s2q2').value.trim()].filter(Boolean).join(' / ');
+    const r2 = document.getElementById('r2');
+    r2.textContent = target || '未入力';
+    r2.className = target ? 'result-content' : 'result-content empty';
+
+    // VP
+    const vp = document.getElementById('s3vp').value.trim();
+    const r3 = document.getElementById('r3');
+    r3.textContent = vp || '未入力';
+    r3.className = vp ? 'result-content' : 'result-content empty';
+
+    // 収益モデル
+    const modelMap = { project:'プロジェクト型', stock:'ストック型', leverage:'レバレッジ型' };
+    const selected = Array.from(document.querySelectorAll('.checkbox-item.checked')).map(el => modelMap[el.dataset.val]);
+    document.getElementById('r4models').textContent = selected.length ? selected.join('・') : '未選択';
+    const memo = document.getElementById('s4memo').value.trim();
+    document.getElementById('r4memo').textContent = memo || '未入力';
+
+    document.getElementById('worksheetForm').style.display = 'none';
+    document.getElementById('emailSection').style.display = 'none';
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('progressBar').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // GASに送信
+    fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email, strengths, target, vp,
+        models: selected.join('・'),
+        memo,
+        datetime: new Date().toLocaleString('ja-JP')
+      })
+    }).catch(err => console.error('送信エラー:', err));
+  }
+
+  function clearEmailError() {
+    document.getElementById('emailInput').style.borderColor = '';
+    document.getElementById('emailError').style.display = 'none';
+  }
+
+  function retry() {
+    document.getElementById('worksheetForm').style.display = 'block';
+    document.getElementById('emailSection').style.display = 'block';
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('progressBar').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
